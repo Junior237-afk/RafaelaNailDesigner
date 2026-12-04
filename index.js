@@ -247,9 +247,10 @@ async function carregarDatasDisponiveis() {
     );
 
     // Obtém todas as datas que possuem horários cadastrados
-datasDisponiveisCalendario = [
-    ...new Set(horarios.map(item => item.data))
-];
+    datasDisponiveisCalendario = [
+        ...new Set(horarios.map(item => item.data))
+    ];
+
     // Atualiza o select original
     selectData.innerHTML =
         `<option value="">Selecione uma data</option>`;
@@ -474,80 +475,80 @@ selectData.addEventListener("change", async () => {
     }
 
     // Guarda os IDs dos horários já reservados
-const idsReservados = new Set(
-    horariosReservados.map(item => item.horario_id)
-);
+    const idsReservados = new Set(
+        horariosReservados.map(item => item.horario_id)
+    );
 
-// Limpa os elementos anteriores
-containerHorarios.innerHTML = "";
+    // Limpa os elementos anteriores
+    containerHorarios.innerHTML = "";
 
-selectHorario.innerHTML =
-    `<option value="">Selecione um horário</option>`;
+    selectHorario.innerHTML =
+        `<option value="">Selecione um horário</option>`;
 
-// Exibe todos os horários cadastrados
-horarios.forEach(item => {
+    // Exibe todos os horários cadastrados
+    horarios.forEach(item => {
 
-    const horarioFormatado = item.horario.substring(0, 5);
+        const horarioFormatado = item.horario.substring(0, 5);
 
-    const estaReservado = idsReservados.has(item.id);
+        const estaReservado = idsReservados.has(item.id);
 
-    // Cria o botão visual
-    const botao = document.createElement("button");
+        // Cria o botão visual
+        const botao = document.createElement("button");
 
-    botao.type = "button";
+        botao.type = "button";
 
-    botao.className = estaReservado
-        ? "horario-card agendado"
-        : "horario-card";
+        botao.className = estaReservado
+            ? "horario-card agendado"
+            : "horario-card";
 
-    botao.textContent = estaReservado
-        ? `${horarioFormatado} — Agendado`
-        : horarioFormatado;
+        botao.textContent = estaReservado
+            ? `${horarioFormatado} — Agendado`
+            : horarioFormatado;
 
-    botao.dataset.horarioId = item.id;
+        botao.dataset.horarioId = item.id;
 
-    // Se estiver reservado, bloqueia o botão
-    if (estaReservado) {
+        // Se estiver reservado, bloqueia o botão
+        if (estaReservado) {
 
-        botao.disabled = true;
+            botao.disabled = true;
 
-    } else {
+        } else {
 
-        // Somente horários livres entram no select
-        selectHorario.innerHTML += `
-            <option
-                value="${item.id}"
-                data-horario="${horarioFormatado}"
-            >
-                ${horarioFormatado}
-            </option>
-        `;
+            // Somente horários livres entram no select
+            selectHorario.innerHTML += `
+                <option
+                    value="${item.id}"
+                    data-horario="${horarioFormatado}"
+                >
+                    ${horarioFormatado}
+                </option>
+            `;
+
+        }
+
+        containerHorarios.appendChild(botao);
+
+    });
+
+    // Verifica se ainda existe algum horário livre
+    const existeHorarioLivre = horarios.some(
+        item => !idsReservados.has(item.id)
+    );
+
+    if (!existeHorarioLivre) {
+
+        const mensagem = document.createElement("p");
+
+        mensagem.className = "mensagem-horarios";
+
+        mensagem.textContent =
+            "Todos os horários desta data já estão agendados.";
+
+        containerHorarios.appendChild(mensagem);
 
     }
 
-    containerHorarios.appendChild(botao);
-
-});
-
-// Verifica se ainda existe algum horário livre
-const existeHorarioLivre = horarios.some(
-    item => !idsReservados.has(item.id)
-);
-
-if (!existeHorarioLivre) {
-
-    const mensagem = document.createElement("p");
-
-    mensagem.className = "mensagem-horarios";
-
-    mensagem.textContent =
-        "Todos os horários desta data já estão agendados.";
-
-    containerHorarios.appendChild(mensagem);
-
-}
-
-selectHorario.disabled = !existeHorarioLivre;
+    selectHorario.disabled = !existeHorarioLivre;
 });
 
 // Selecionar horário visualmente
@@ -598,29 +599,127 @@ selectHorario.addEventListener("change", () => {
 });
 
 
+/* =========================================
+   SELEÇÃO VISUAL DOS SERVIÇOS (VÁRIOS)
+========================================= */
+
+const containerServicos = document.getElementById("servicosCards");
+const selectServico = document.getElementById("servico");
+
+const resumoServico = document.getElementById("resumoServico");
+const resumoValor = document.getElementById("resumoValor");
+
+function formatarReal(valor) {
+    return valor.toLocaleString("pt-BR", {
+        style: "currency",
+        currency: "BRL"
+    });
+}
+
+// Lista os serviços marcados, buscando nome e valor no select original
+function obterServicosSelecionados() {
+
+    return Array.from(
+        document.querySelectorAll("#servicosCards .servico-card.selecionado")
+    )
+        .map(card => {
+
+            const opcao = Array.from(selectServico.options).find(
+                item => item.value === card.dataset.servico
+            );
+
+            if (!opcao) {
+                console.error("Serviço não encontrado:", card.dataset.servico);
+                return null;
+            }
+
+            return {
+                nome: opcao.text.trim(),
+                valor: Number(opcao.dataset.valor) || 0,
+                manutencao: opcao.dataset.manutencao === "true"
+            };
+        })
+        .filter(Boolean);
+}
+
+// Atualiza o resumo do agendamento
+function atualizarResumoServico() {
+
+    const selecionados = obterServicosSelecionados();
+
+    if (selecionados.length === 0) {
+        resumoServico.textContent = "Nenhum serviço selecionado";
+        resumoValor.textContent = "R$ 0,00";
+        return;
+    }
+
+    resumoServico.textContent =
+        selecionados.map(item => item.nome).join(", ");
+
+    const total = selecionados.reduce(
+        (soma, item) => soma + item.valor,
+        0
+    );
+
+    const temManutencao = selecionados.some(item => item.manutencao);
+
+    if (!temManutencao) {
+        resumoValor.textContent = formatarReal(total);
+    } else if (total > 0) {
+        resumoValor.textContent =
+            `${formatarReal(total)} + manutenção a avaliar`;
+    } else {
+        resumoValor.textContent = "Valor a avaliar";
+    }
+}
+
+// Clique nos cards: marca e desmarca (pode escolher vários)
+containerServicos.addEventListener("click", function (event) {
+
+    const card = event.target.closest(".servico-card");
+
+    if (!card) return;
+
+    card.classList.toggle("selecionado");
+
+    atualizarResumoServico();
+});
+
+
+/* =========================================
+   CONFIRMAR AGENDAMENTO
+========================================= */
+
 const botaoAgendar = document.getElementById("btnAgendar");
 
 botaoAgendar.addEventListener("click", async function () {
 
-    // Pegando os valores do formulário
-    const servico = document.getElementById("servico").value;
+    // Serviços escolhidos (nomes separados por vírgula)
+    const servicosEscolhidos = obterServicosSelecionados();
 
-// Pegando o preço do serviço selecionado
-const selectServico = document.getElementById("servico");
-const opcaoServico = selectServico.options[selectServico.selectedIndex];
-const valorServico = Number(opcaoServico.dataset.valor);
+    const nomeServico =
+        servicosEscolhidos.map(item => item.nome).join(", ");
+
+    // Soma somente os serviços de valor fixo (manutenção entra com 0)
+    const valorServico = servicosEscolhidos.reduce(
+        (soma, item) => soma + item.valor,
+        0
+    );
+
+    const temManutencao =
+        servicosEscolhidos.some(item => item.manutencao);
 
     const data = document.getElementById("data").value;
+
     const selectHorarioEscolhido = document.getElementById("horario");
-const horarioId = selectHorarioEscolhido.value;
-const horario = selectHorarioEscolhido.options[selectHorarioEscolhido.selectedIndex].dataset.horario;
+    const horarioId = selectHorarioEscolhido.value;
+
     const nome = document.getElementById("nome").value;
     const whatsappCliente = document.getElementById("whatsapp").value;
 
-
     // Verificando se todos os campos foram preenchidos
     if (
-        servico === "" ||
+        servicosEscolhidos.length === 0 ||
         data === "" ||
         horarioId === "" ||
         nome === "" ||
@@ -630,60 +729,63 @@ const horario = selectHorarioEscolhido.options[selectHorarioEscolhido.selectedIn
         return;
     }
 
-    // Remove tudo que não for número
-const whatsappNumeros = whatsappCliente.replace(/\D/g, "");
+    const horario =
+        selectHorarioEscolhido.options[selectHorarioEscolhido.selectedIndex]
+            .dataset.horario;
 
-// O WhatsApp deve ter DDD + número do celular = 11 dígitos
-if (whatsappNumeros.length !== 11) {
-    alert(
-        "Digite seu WhatsApp com DDD.\nExemplo: (99) 99999-9999"
-    );
-    return;
-}
+    // Remove tudo que não for número
+    const whatsappNumeros = whatsappCliente.replace(/\D/g, "");
+
+    // O WhatsApp deve ter DDD + número do celular = 11 dígitos
+    if (whatsappNumeros.length !== 11) {
+        alert(
+            "Digite seu WhatsApp com DDD.\nExemplo: (99) 99999-9999"
+        );
+        return;
+    }
 
     // Convertendo a data para o formato brasileiro
     const dataFormatada = data.split("-").reverse().join("/");
 
+    // Salvando a reserva no Supabase
+    const { error: erroReserva } = await supabaseClient
+        .from("reservas")
+        .insert([
+            {
+                horario_id: Number(horarioId),
+                cliente_id: clienteAtual.id,
+                nome: nome,
+                whatsapp: whatsappNumeros,
+                servico: nomeServico,
+                valor_servico: valorServico,
+                status: "reservado"
+            }
+        ]);
 
-    // Pegando o nome bonito do serviço
-const nomeServico = opcaoServico.text;
+    if (erroReserva) {
+        console.error("Erro ao realizar reserva:", erroReserva);
 
-// Salvando a reserva no Supabase
-const { error: erroReserva } = await supabaseClient
-    .from("reservas")
-    .insert([
-        {
-            horario_id: Number(horarioId),
-            cliente_id: clienteAtual.id,
-            nome: nome,
-            whatsapp: whatsappNumeros,
-            servico: nomeServico,
-            valor_servico: valorServico,
-            status: "reservado"
+        // Código 23505 = horário já reservado
+        if (erroReserva.code === "23505") {
+            alert("Este horário acabou de ser reservado por outra cliente. Escolha outro horário.");
+            return;
         }
-    ]);
 
-if (erroReserva) {
-    console.error("Erro ao realizar reserva:", erroReserva);
-
-    // Código 23505 = horário já reservado
-    if (erroReserva.code === "23505") {
-        alert("Este horário acabou de ser reservado por outra cliente. Escolha outro horário.");
+        alert("Não foi possível realizar o agendamento. Tente novamente.");
         return;
     }
 
-    alert("Não foi possível realizar o agendamento. Tente novamente.");
-    return;
-}
+    let numeroEmpresa = clienteAtual.whatsapp.replace(/\D/g, "");
 
+    // Adiciona o código do Brasil caso ainda não tenha
+    if (!numeroEmpresa.startsWith("55")) {
+        numeroEmpresa = "55" + numeroEmpresa;
+    }
 
-   let numeroEmpresa = clienteAtual.whatsapp.replace(/\D/g, "");
-
-// Adiciona o código do Brasil caso ainda não tenha
-if (!numeroEmpresa.startsWith("55")) {
-    numeroEmpresa = "55" + numeroEmpresa;
-}
-
+    // Aviso na mensagem quando houver manutenção
+    const observacao = temManutencao
+        ? "\n *Observação:* o valor da manutenção será avaliado no atendimento.\n"
+        : "";
 
     // Mensagem que será enviada
     const mensagem = `
@@ -694,89 +796,17 @@ if (!numeroEmpresa.startsWith("55")) {
  *Data:* ${dataFormatada}
  *Horário:* ${horario}
  *WhatsApp da cliente:* ${whatsappCliente}
-
+${observacao}
  Gostaria de confirmar este horário.
 `;
-
 
     // Transformando a mensagem em formato de URL
     const mensagemCodificada = encodeURIComponent(mensagem);
 
-
     // Criando o link do WhatsApp
     const linkWhatsApp =
-    `https://wa.me/${numeroEmpresa}?text=${mensagemCodificada}`;
-
+        `https://wa.me/${numeroEmpresa}?text=${mensagemCodificada}`;
 
     // Abrindo o WhatsApp
     window.open(linkWhatsApp, "_blank");
-
-});
-
-
-/* =========================================
-   SELEÇÃO VISUAL DOS SERVIÇOS
-========================================= */
-
-const containerServicos = document.getElementById("servicosCards");
-const selectServico = document.getElementById("servico");
-
-const resumoServico = document.getElementById("resumoServico");
-const resumoValor = document.getElementById("resumoValor");
-
-// Atualiza o resumo do agendamento
-function atualizarResumoServico() {
-
-    const opcaoSelecionada =
-        selectServico.options[selectServico.selectedIndex];
-
-    if (!selectServico.value) {
-        resumoServico.textContent = "Nenhum serviço selecionado";
-        resumoValor.textContent = "R$ 0,00";
-        return;
-    }
-
-    const valor = Number(opcaoSelecionada.dataset.valor);
-
-    resumoServico.textContent = opcaoSelecionada.text.trim();
-
-    resumoValor.textContent = valor.toLocaleString("pt-BR", {
-        style: "currency",
-        currency: "BRL"
-    });
-}
-
-// Clique nos cards
-containerServicos.addEventListener("click", function (event) {
-
-    const card = event.target.closest(".servico-card");
-
-    if (!card) return;
-
-    const nomeServico = card.dataset.servico;
-
-    // Localiza o serviço no select original
-    const opcao = Array.from(selectServico.options).find(
-        item => item.value === nomeServico
-    );
-
-    if (!opcao) {
-        console.error("Serviço não encontrado:", nomeServico);
-        return;
-    }
-
-    // Atualiza o select original
-    selectServico.value = nomeServico;
-
-    // Remove a seleção dos outros cards
-    document.querySelectorAll(".servico-card").forEach(item => {
-        item.classList.remove("selecionado");
-    });
-
-    // Destaca o card escolhido
-    card.classList.add("selecionado");
-
-    // Atualiza o resumo
-    atualizarResumoServico();
-
 });

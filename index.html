@@ -348,6 +348,27 @@
 
                 </div>
 
+                
+<div class="card-servico">
+ 
+    <h3>Manutenção</h3>
+ 
+    <p>
+        Manutenção das unhas. O valor é avaliado no atendimento,
+        conforme o tempo e o estado das unhas.
+    </p>
+ 
+    <strong>
+        Valor a avaliar
+    </strong>
+ 
+    <a href="#agendamento">
+        Agendar
+    </a>
+ 
+</div>
+ 
+
             </div>
 
         </section>
@@ -425,9 +446,14 @@
 
                     <div class="campo campo-servico">
 
-                        <label for="servico">
-                            1. Escolha seu serviço
-                        </label>
+                        
+<label for="servico">
+    1. Escolha seu(s) serviço(s)
+</label>
+ 
+<p class="dica-servicos">
+    Você pode escolher mais de um serviço.
+</p>
 
 <select id="servico" class="controle-logico">
 
@@ -443,7 +469,7 @@
     <option value="Extensor Gel na Tips" data-valor="160.00">Extensor Gel na Tips</option>
     <option value="Extensor de Mold F1" data-valor="175.00">Extensor de Mold F1</option>
     <option value="Extensor Mold Russo" data-valor="180.00">Extensor Mold Russo</option>
-
+    <option value="Manutenção" data-valor="0" data-manutencao="true">Manutenção</option>
 </select>
 
 
@@ -498,6 +524,12 @@
         <span class="servico-nome">Extensor Mold Russo</span>
         <strong class="servico-valor">R$ 180,00</strong>
     </button>
+
+    
+<button type="button" class="servico-card" data-servico="Manutenção">
+    <span class="servico-nome">Manutenção</span>
+    <strong class="servico-valor">Valor a avaliar</strong>
+</button>
 
 </div>
 

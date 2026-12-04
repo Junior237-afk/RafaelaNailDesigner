@@ -2006,3 +2006,21 @@ footer p {
     }
 
 }
+
+
+/* Dica abaixo do título dos serviços */
+.dica-servicos {
+    margin: -6px 0 6px;
+ 
+    color: #8a7681;
+ 
+    font-size: 12px;
+}
+ 
+/* Card de manutenção: texto menor, pois não tem valor fixo */
+#servicosCards .servico-card[data-servico="Manutenção"] .servico-valor {
+    color: #8a7681;
+ 
+    font-size: 13px;
+    font-weight: 700;
+}
