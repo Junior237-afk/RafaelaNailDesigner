@@ -7,7 +7,7 @@ const supabaseClient = supabase.createClient(
     SUPABASE_KEY
 );
 
-const CLIENTE_SLUG = "cliente-teste";
+const CLIENTE_SLUG = "rafaela-cardoso";
 
 let clienteAtual = null;
 
